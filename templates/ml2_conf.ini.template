@@ -1,0 +1,19 @@
+[ml2]
+type_drivers = ${ML2_TYPE_DRIVERS}
+tenant_network_types = ${ML2_TENANT_NETWORK_TYPES}
+mechanism_drivers = ${ML2_MECHANISM_DRIVERS}
+extension_drivers = ${ML2_EXTENSION_DRIVERS}
+
+[ml2_type_flat]
+flat_networks = ${PHYSNET_NAME}
+
+[ml2_type_vxlan]
+vni_ranges = ${VXLAN_VNI_RANGE_START}:${VXLAN_VNI_RANGE_END}
+
+[ml2_type_gre]
+tunnel_id_ranges = ${GRE_TUNNEL_ID_START}:${GRE_TUNNEL_ID_END}
+
+[securitygroup]
+enable_ipset = true
+enable_security_group = True
+firewall_driver = neutron.agent.linux.iptables_firewall.IptablesFirewallDriver

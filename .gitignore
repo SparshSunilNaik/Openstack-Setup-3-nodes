@@ -1,0 +1,32 @@
+# OpenStack Yoga 3-Node Deployment - Git Ignore
+
+# Logs directory (generated during installation)
+logs/
+*.log
+
+# Backup files created by scripts
+*.bak.*
+
+# Editor files
+*~
+*.swp
+*.swo
+.*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# IDE/Editor directories
+.vscode/
+.idea/
+*.sublime-*
+
+# Downloaded images during installation
+*.img
+*.qcow2
+*.iso

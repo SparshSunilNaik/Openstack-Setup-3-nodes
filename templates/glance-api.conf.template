@@ -1,0 +1,25 @@
+[DEFAULT]
+bind_host = 0.0.0.0
+transport_url = rabbit://${RABBIT_USER}:${RABBIT_PASS}@${RABBIT_HOST}
+
+[database]
+connection = mysql+pymysql://${GLANCE_DB_USER}:${GLANCE_DB_PASS}@${DB_HOST}/glance
+
+[glance_store]
+stores = file,http
+default_store = file
+filesystem_store_datadir = /var/lib/glance/images/
+
+[paste_deploy]
+flavor = keystone
+
+[keystone_authtoken]
+www_authenticate_uri = http://${IP_CONTROLLER_MGMT}:5000
+auth_url = http://${IP_CONTROLLER_MGMT}:5000
+memcached_servers = ${MEMCACHED_HOST}:${MEMCACHED_PORT}
+auth_type = password
+project_domain_name = ${OS_PROJECT_DOMAIN_NAME}
+user_domain_name = ${OS_USER_DOMAIN_NAME}
+project_name = service
+username = glance
+password = ${GLANCE_PASS}

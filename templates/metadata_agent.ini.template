@@ -1,0 +1,6 @@
+[DEFAULT]
+nova_metadata_host = ${METADATA_HOST}
+nova_metadata_port = ${METADATA_PORT}
+nova_metadata_protocol = http
+metadata_proxy_shared_secret = ${METADATA_SECRET}
+memcache_servers = ${MEMCACHED_HOST}:${MEMCACHED_PORT}

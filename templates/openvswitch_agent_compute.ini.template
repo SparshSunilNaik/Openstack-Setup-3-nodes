@@ -1,0 +1,11 @@
+[agent]
+tunnel_types = vxlan
+l2_population = True
+arp_responder = true
+
+[ovs]
+local_ip = ${LOCAL_TUNNEL_IP}
+
+[securitygroup]
+enable_security_group = true
+firewall_driver = iptables_hybrid

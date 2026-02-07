@@ -1,0 +1,70 @@
+[DEFAULT]
+osapi_compute_listen = ${IP_CONTROLLER_PUBLIC}
+osapi_compute_listen_port = 8774
+metadata_listen = ${IP_CONTROLLER_MGMT}
+metadata_listen_port = 8775
+enabled_apis = osapi_compute,metadata
+my_ip = ${IP_CONTROLLER_MGMT}
+use_neutron = True
+firewall_driver = nova.virt.firewall.NoopFirewallDriver
+transport_url = rabbit://${RABBIT_USER}:${RABBIT_PASS}@${RABBIT_HOST}
+
+[api]
+auth_strategy = keystone
+
+[vnc]
+enabled = true
+server_listen = 0.0.0.0
+server_proxyclient_address = ${IP_CONTROLLER_MGMT}
+
+[api_database]
+connection = mysql+pymysql://${NOVA_DB_USER}:${NOVA_DB_PASS}@${DB_HOST}/nova_api
+
+[database]
+connection = mysql+pymysql://${NOVA_DB_USER}:${NOVA_DB_PASS}@${DB_HOST}/nova
+
+[cinder]
+os_region_name = ${REGION_NAME}
+
+[keystone_authtoken]
+www_authenticate_uri = http://${IP_CONTROLLER_MGMT}:5000
+auth_url = http://${IP_CONTROLLER_MGMT}:5000
+memcached_servers = ${MEMCACHED_HOST}:${MEMCACHED_PORT}
+auth_type = password
+project_domain_name = ${OS_PROJECT_DOMAIN_NAME}
+user_domain_name = ${OS_USER_DOMAIN_NAME}
+project_name = service
+username = nova
+password = ${NOVA_PASS}
+
+[glance]
+api_servers = http://${IP_CONTROLLER_MGMT}:9292
+
+[oslo_concurrency]
+lock_path = /var/lib/nova/tmp
+
+[neutron]
+auth_url = http://${IP_CONTROLLER_MGMT}:5000
+auth_type = password
+project_domain_name = ${OS_PROJECT_DOMAIN_NAME}
+user_domain_name = ${OS_USER_DOMAIN_NAME}
+region_name = ${REGION_NAME}
+project_name = service
+username = neutron
+password = ${NEUTRON_PASS}
+service_metadata_proxy = true
+metadata_proxy_shared_secret = ${METADATA_SECRET}
+insecure = false
+
+[placement]
+auth_url = http://${IP_CONTROLLER_MGMT}:5000
+os_region_name = ${REGION_NAME}
+auth_type = password
+project_domain_name = ${OS_PROJECT_DOMAIN_NAME}
+user_domain_name = ${OS_USER_DOMAIN_NAME}
+project_name = service
+username = placement
+password = ${PLACEMENT_PASS}
+
+[wsgi]
+api_paste_config = /etc/nova/api-paste.ini

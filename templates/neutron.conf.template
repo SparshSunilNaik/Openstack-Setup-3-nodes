@@ -1,0 +1,57 @@
+[DEFAULT]
+debug = False
+bind_host = 0.0.0.0
+bind_port = 9696
+core_plugin = ml2
+service_plugins = router
+auth_strategy = keystone
+state_path = /var/lib/neutron
+dhcp_agent_notification = True
+allow_overlapping_ips = True
+notify_nova_on_port_status_changes = True
+notify_nova_on_port_data_changes = True
+transport_url = rabbit://${RABBIT_USER}:${RABBIT_PASS}@${RABBIT_HOST}
+interface_driver = openvswitch
+lock_path = /var/lib/neutron/tmp
+
+[agent]
+root_helper = sudo /usr/bin/neutron-rootwrap /etc/neutron/rootwrap.conf
+
+[keystone_authtoken]
+www_authenticate_uri = http://${IP_CONTROLLER_MGMT}:5000
+auth_url = http://${IP_CONTROLLER_MGMT}:5000
+memcached_servers = ${MEMCACHED_HOST}:${MEMCACHED_PORT}
+auth_type = password
+project_domain_name = ${OS_PROJECT_DOMAIN_NAME}
+user_domain_name = ${OS_USER_DOMAIN_NAME}
+project_name = service
+username = neutron
+password = ${NEUTRON_PASS}
+insecure = false
+
+[database]
+connection = mysql+pymysql://${NEUTRON_DB_USER}:${NEUTRON_DB_PASS}@${DB_HOST}/neutron
+
+[nova]
+auth_url = http://${IP_CONTROLLER_MGMT}:5000
+auth_type = password
+project_domain_name = ${OS_PROJECT_DOMAIN_NAME}
+user_domain_name = ${OS_USER_DOMAIN_NAME}
+region_name = ${REGION_NAME}
+project_name = service
+username = nova
+password = ${NOVA_PASS}
+insecure = false
+
+[oslo_concurrency]
+lock_path = /var/lib/neutron/tmp
+
+[placement]
+auth_url = http://${IP_CONTROLLER_MGMT}:5000
+os_region_name = ${REGION_NAME}
+auth_type = password
+project_domain_name = ${OS_PROJECT_DOMAIN_NAME}
+user_domain_name = ${OS_USER_DOMAIN_NAME}
+project_name = service
+username = placement
+password = ${PLACEMENT_PASS}

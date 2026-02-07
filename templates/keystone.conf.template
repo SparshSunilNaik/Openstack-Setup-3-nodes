@@ -1,0 +1,8 @@
+[cache]
+memcache_servers = ${MEMCACHED_HOST}:${MEMCACHED_PORT}
+
+[database]
+connection = mysql+pymysql://${KEYSTONE_DB_USER}:${KEYSTONE_DB_PASS}@${DB_HOST}/keystone
+
+[token]
+provider = fernet
