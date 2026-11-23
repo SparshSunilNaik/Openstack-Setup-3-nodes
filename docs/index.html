@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenStack Three-Node Lab</title>
+  <meta name="description" content="Build an OpenStack Yoga cloud on three machines, in your browser first: configure the cluster, run the install scripts in order, launch a VM and follow its packets through VXLAN and Open vSwitch.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" id="favicon">
+  <link rel="alternate icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("osx-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Victor+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="OpenStack three-node lab, back to top"><img src="favicon.svg" alt=""><span>Three-Node OpenStack</span></a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#configure">Configure</a>
+        <a href="#install">Install</a>
+        <a href="#launch">Launch a VM</a>
+        <a href="#ports">Ports</a>
+        <a href="#doctor">Doctor</a>
+        <a href="#notes">Notes</a>
+      </nav>
+      <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/SparshSunilNaik/Openstack-Setup-3-nodes" aria-label="Source on GitHub" title="Source on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap">
+      <section class="hero">
+        <div class="hero-top">
+          <div>
+            <h1>Three machines. <em>One private cloud.</em></h1>
+            <p>Shell scripts that install OpenStack Yoga across a controller, a network node and a compute node on Ubuntu. Plan it here first: set your addresses, run the installs in the right order, launch a VM, and watch a ping find its way out.</p>
+            <div class="facts"><span class="chip">OpenStack Yoga</span><span class="chip">Ubuntu 20.04 / 22.04</span><span class="chip">Open vSwitch + VXLAN</span><span class="chip">3 scripts, 20 templates</span></div>
+          </div>
+          <div class="hero-actions"><a class="btn primary" href="#configure">Configure the cluster</a><a class="btn" href="#install">Run the install</a></div>
+        </div>
+        <div class="card topo" id="topo-card">
+          <div id="topo"></div>
+          <div class="legend"><span><i style="background:var(--mgmt)"></i>Management network</span><span><i style="background:var(--prov)"></i>Provider network</span><span><i style="background:var(--vx)"></i>VXLAN tunnel, UDP 4789</span><span>Hover or tap a node for its services.</span></div>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+      </section>
+
+      <section class="block" id="configure">
+        <div class="sec-head">
+          <span class="num">01 / Configure</span>
+          <h2>Your cluster.env, checked as you type</h2>
+          <p>The scripts read every address, interface and password from <code>configs/cluster.env</code>. Edit the values below; the topology above and the real config templates on the right update with them. Download the file when it is right.</p>
+        </div>
+        <div class="cfg">
+          <div class="card form" id="form"></div>
+          <div class="card preview">
+            <div class="ptabs" id="ptabs" role="tablist" aria-label="Rendered files"></div>
+            <div class="ppath" id="ppath"></div>
+            <pre id="ptext" aria-live="polite"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="install">
+        <div class="sec-head">
+          <span class="num">02 / Install</span>
+          <h2>Controller, then network, then compute</h2>
+          <p>Each node runs its own script. These terminals replay the real steps and log lines, in the scripts' order. Try them out of order: the agents start, but with nobody on RabbitMQ they never register.</p>
+        </div>
+        <div class="install-bar">
+          <button class="btn primary" id="run-all" type="button">Run all in order</button>
+          <div class="seg" role="group" aria-label="Speed" id="speed"><button type="button" data-s="1">1x</button><button type="button" data-s="3" aria-pressed="true">3x</button><button type="button" data-s="10">10x</button></div>
+          <button class="btn small" id="reset-install" type="button">Wipe the machines</button>
+          <span class="note" id="install-status"></span>
+        </div>
+        <div class="nodes" id="nodes"></div>
+        <div class="card discover" id="discover-card">
+          <p><b>Last step, on the controller:</b> Nova does not see a new compute host until the controller maps it into a cell. The compute script prints this reminder; nothing runs it for you.</p>
+          <button class="btn primary" id="discover" type="button" disabled>nova-manage cell_v2 discover_hosts</button>
+        </div>
+      </section>
+
+      <section class="block" id="launch">
+        <div class="sec-head">
+          <span class="num">03 / Launch a VM</span>
+          <h2>From empty cloud to a ping that answers</h2>
+          <p>The README's end-to-end test, one command at a time. Then follow the ping's path through the bridges, the tunnel and the router; tap any hop to see the setting that makes it work.</p>
+        </div>
+        <div class="launch">
+          <div class="card cmds" id="cmds"></div>
+          <div class="lmain">
+            <div class="card lterm"><pre class="term" id="lterm" aria-live="polite"></pre></div>
+            <div class="card path"><div id="path"></div><div class="hop-info" id="hop-info">Run the commands to build the network, then send a ping.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="ports">
+        <div class="sec-head">
+          <span class="num">04 / Ports and firewall</span>
+          <h2>What listens where</h2>
+          <p>The services the scripts start, and a firewall to match. The rules allow OpenStack traffic only from your management network, plus the dashboard and console from the provider side.</p>
+        </div>
+        <div class="ports">
+          <div class="card"><h3>Listening services</h3><div class="tbl-wrap" id="ptable"></div></div>
+          <div class="card"><h3>ufw rules for <span id="fw-node">the controller</span></h3><div class="seg" role="group" aria-label="Node" id="fw-seg" style="margin-bottom:10px"></div><div class="cmd"><pre id="fw"></pre><button class="copy" type="button">Copy</button></div><p class="note" style="margin-top:10px">Allow SSH before enabling ufw, or you will lock yourself out of a remote machine.</p></div>
+        </div>
+      </section>
+
+      <section class="block" id="doctor">
+        <div class="sec-head">
+          <span class="num">05 / Doctor</span>
+          <h2>When something does not come up</h2>
+          <p>The README's eight common failures, as step-by-step checks with your own addresses filled in.</p>
+        </div>
+        <div class="doctor">
+          <div class="card"><h3>Symptom</h3><div class="symptoms" id="symptoms"></div></div>
+          <div class="card"><h3 id="dx-title"></h3><ol class="checks" id="checks"></ol></div>
+        </div>
+      </section>
+
+      <section class="block" id="notes">
+        <div class="sec-head">
+          <span class="num">06 / Notes</span>
+          <h2>Read before you run it</h2>
+          <p>Found while reading the scripts and templates. The repository says it is for labs; these are worth knowing even there.</p>
+        </div>
+        <div class="notes" id="notes-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span><a href="https://github.com/SparshSunilNaik/Openstack-Setup-3-nodes">Openstack-Setup-3-nodes</a> by Sparsh Sunil Naik. Install output on this page is a replay of the scripts' own messages, not a live system.</span>
+      <span>OpenStack Yoga, Open vSwitch, KVM</span>
+    </div>
+  </footer>
+
+  <script src="js/theme.js"></script>
+  <script src="js/sources.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>
